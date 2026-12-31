@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: */phenomtrack.min.js
+Disallow: */jobcart
+Disallow: */apply
+Disallow: */chatbot
+
+Sitemap: https://careers.initech.example/ca/fr/sitemap_index.xml
+Sitemap: https://careers.initech.example/global/en/sitemap_index.xml

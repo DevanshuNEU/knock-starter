@@ -1,0 +1,127 @@
+# The sending engine's numbers (#14). Every value comes from issue #9 or the plan's "Decisions" section.
+# Keep each key on one line: tests replace single lines of this file.
+
+# Display name on every sender account.
+from_name = "FILL_IN: your name"
+
+# The sender's day (send_day.day, daily counts) is this zone's date.
+day_tz = "America/New_York"
+
+# A day is clean when bounces are under 2% over the last 3 days (#9).
+clean_bounce_rate = 0.02
+bounce_days = 3
+# The rate warns only with at least this many bounces in that window (#305, 2026-11-18): at 15 a day one bounce is
+# 4 to 7%, and Apollo addresses bounce about 3% anyway (#9 bounce ruling), so one alone froze the ramp for 3 sending
+# days. The hard pause below and every Gmail and stop signal are unchanged.
+bounce_warn_min = 2
+
+# Hard block on the bounce rate (#9 multi-sender ruling, 2026-11-12): 2% of an account's last 100 first emails, once 30 are sent, pauses that account.
+
+# Hard block: two "asked to stop" tags within 7 days.
+stop_replies_hard = 2
+stop_replies_days = 7
+
+# Window (#9 multi-sender ruling, 2026-11-12, and longer day ruling, 2026-12-28: it ended at 15:00): weekdays (0 is
+# Monday), 08:00 to 17:00 recipient local time, both ends inclusive.
+window_start = "08:00"
+window_end = "17:00"
+weekdays = [0, 1, 2, 3, 4]
+# Dates ("2026-11-26") that are not business days: Thanksgiving and the day after, and the Christmas and New Year days.
+holidays = ["2026-11-26", "2026-11-27", "2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"]
+
+# People per company: a company's band (below) sets its first emails a day and its gap. These three keys are the
+# default band, for a company with no size on file and no sign of being big (#9, 2026-11-12, #229): 2 first emails a
+# day (a follow-up takes no slot, 2026-10-31); every email to it, follow-ups too, 60 minutes plus
+# per_company_gap_jitter_minutes apart.
+per_company_daily = 2
+per_company_gap_minutes = 60
+
+# Company size bands (#9 company size pacing ruling, 2026-11-12, #229). One column per key: band n holds companies of
+# up to size_band_up_to[n] people (the last band, everyone above the last bound). For each band: first emails a day,
+# the gap's floor in minutes and up to how many minutes more (a different amount after each send).
+size_band_up_to = [100, 200, 500, 1000]
+# Over 1,000 people is 30 a day, 10 to 15 minutes apart, since 2026-12-27 (#9; it was 15 a day, 20 to 35 apart). A longer
+# gap than that did not fit 30 into the 7 hour window of that day.
+size_band_daily = [2, 4, 5, 8, 30]
+size_band_gap_minutes = [60, 60, 45, 30, 10]
+size_band_gap_jitter_minutes = [60, 30, 30, 20, 5]
+# A company with no size on file that the job list guesses is big (an active Workday or Oracle board, or more than 50
+# open US postings) takes this band (1 is the first): 4, the 501 to 1,000 band.
+size_guessed_big_band = 4
+
+# Spread pacing (#9 multi-sender ruling, 2026-11-12; dynamic pacing ruling, 2026-11-17). An account's gap after a send
+# is the minutes left in its window over the sends it has left today plus one, times a random factor from
+# spread_jitter (so no two gaps look alike), clipped to spread_gap_minutes. The factor is 0.8 on average (0.3 to 1.3
+# since 2026-12-28; it was 0.4 to 1.6): with an average of 1 the last emails of a full day found the window closed, and
+# the school account stopped at about 168 of its 175. A full day spreads its limit
+# across the window; a late start packs the sends left into the time left (never under 2 minutes apart), so the day's
+# quota goes out (his call, 2026-11-17). spread_floor_slack keeps the old floor mechanism (gap never below slack times
+# the full day's pace); 0.01 is no real floor. The sender ticks every 2 minutes, so a gap lands on the next tick. Now
+# and then (break_chance) the gap is a real break of break_minutes instead.
+spread_jitter = [0.3, 1.3]
+spread_gap_minutes = [2, 45]
+spread_floor_slack = 0.01
+break_chance = 0.04
+break_minutes = [10, 25]
+# The faster pace (#9 school account 175 ruling, 2026-12-28), from this New York day on: the school account may send up to 175 a
+# day (`faster_ramp_ceiling` in its block). A run waits for the next send moment and goes again, for up to
+# faster_run_minutes (`follow_on`), a gap counts from the moment an email leaves, and breaks are shorter, as often as
+# before. The least between two emails of an account stays 2 minutes (the dynamic pacing ruling above). An account
+# behind its limit wants every gap shorter than that, and would send every 2 minutes on the dot, so such a gap is the
+# floor plus up to faster_floor_jitter_minutes, a different amount each time.
+faster_from = "2027-01-04"
+faster_break_minutes = [5, 10]
+faster_gap_floor_minutes = 2
+faster_floor_jitter_minutes = 0.5
+faster_run_minutes = 30
+# The next send is one of the first pick_pool ready messages, not strictly the oldest.
+pick_pool = 5
+# The first send of a day starts up to this many minutes after the window opens (a different offset each day).
+day_start_jitter_minutes = 25
+# A company's gap is per_company_gap_minutes plus up to this many (a different amount after each send).
+per_company_gap_jitter_minutes = 60
+
+# Follow-ups (#9 multi-sender ruling, 2026-11-12): one, 7 business days after the first email (message.seq allows up to 4).
+followup_business_days = [7]
+# First emails go first (#9 first emails first ruling, 2026-11-27): a follow-up takes only the room today's first
+# emails leave. A floor here would let this many follow-ups a day per account rank with first emails; 0 (his ruling,
+# 2026-11-28: follow-ups are secondary) makes first emails strictly first.
+followup_floor_per_day = 0
+# A follow-up nobody approved or skipped this many business days after it was due lapses (planned or drafted).
+followup_lapse_business_days = 5
+# An open touch with nothing queued closes no_reply this many business days after its last sent message.
+close_after_business_days = 7
+
+# A send in doubt waits this long before the sender looks for it in Sent.
+reconcile_after_minutes = 10
+# At most 2 claims per message: send_unknown -> failed -> approved is the only path to a second attempt.
+max_send_attempts = 2
+# Without a usable history cursor, read the threads of touches sent in the last 45 days once.
+rethread_days = 45
+# The most inbound messages read per tick.
+inbound_meta_cap = 200
+
+# The old mailer's launchd job; the new sender refuses to claim while it is loaded.
+old_sender_label = "com.knock.outreach-mail-sender"
+# The sender deletes its own ok no-op job_run rows older than this.
+prune_noop_after_days = 14
+
+# His own sent mail (#351): each account's Sent is read at most this often (seconds) for the mail he sends himself,
+# so a reply he answered stops waiting. A table: it stays after every top-level key and before the account blocks.
+[own_mail]
+read_every_s = 1800
+
+# Sender accounts. One block per account, in this order; keep each key on one line. `lane` is the audience the
+# account serves ("sponsor" or "general"), at most one sending account per lane. `sends = false` keeps an account out
+# of the sender: this copy sends nothing until it is true and the sender job is out of OFF in outreach/deploy/jobs.py. Each
+# account has its own ramp: start, step, floor and ceiling (at most the hard 200).
+# These blocks stay last: a TOML key after a [[account]] header would belong to that block.
+[[account]]
+address = "you@example.com"  # FILL_IN: the Gmail address to send from
+kind = "gmail"
+lane = "general"
+sends = false
+ramp_start = 15
+ramp_step = 3
+ramp_floor = 15
+ramp_ceiling = 40

@@ -1,0 +1,4 @@
+# A made-up owner, so tests never read owner/owner.toml.
+name = "Robin Example"
+link = "https://www.robin-example.com"
+about = "a software engineer looking for a full-time role"

@@ -1,0 +1,326 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Tokens follow docs/design/mockup.css and section 10 of docs/design/README.md.
+   Status colors are the only hues in the app; each always comes with a word or icon. */
+:root {
+  --radius: 0.5rem;
+  --background: #f8f8f9;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --muted: #eeeef1;
+  --muted-foreground: #66666f;
+  --subtle: #f3f3f5;
+  --border: #e2e2e7;
+  --input: #c4c4cc;
+  --ring: #5b48d9;
+  --brand: #5b48d9; /* the one restrained accent: focus ring, K tile, sidebar active bar, knock ripple (design 10) */
+  --brand-foreground: #ffffff;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --secondary: #eeeef1;
+  --secondary-foreground: #18181b;
+  --accent: #f0f0f3;
+  --accent-foreground: #18181b;
+  --destructive: #dc2626;
+  --sidebar: #f2f2f4;
+  --sidebar-foreground: #09090b;
+  --sidebar-primary: #18181b;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #e6e6ea;
+  --sidebar-accent-foreground: #18181b;
+  --sidebar-border: #e2e2e7;
+  --sidebar-ring: #5b48d9;
+  --ok: #15803d;
+  --ok-bg: #f0fdf4;
+  --ok-bd: #bbf7d0;
+  --ok-dot: #16a34a;
+  --warn: #a16207;
+  --warn-bg: #fefce8;
+  --warn-bd: #fde68a;
+  --warn-dot: #eab308;
+  --bad: #b91c1c;
+  --bad-bg: #fef2f2;
+  --bad-bd: #fecaca;
+  --bad-dot: #ef4444;
+  --info: #1d4ed8;
+  --info-bg: #eff6ff;
+  --info-bd: #bfdbfe;
+  --info-dot: #3b82f6;
+  --idle: #52525b;
+  --idle-bg: #f4f4f5;
+  --idle-bd: #e4e4e7;
+  --idle-dot: #a1a1aa;
+
+  /* Today's four areas (replies, interviews, drafts, broken). Each area's ink is an existing role (ok, brand, info,
+     bad); these are its surfaces as solid values: tint (hover), band (card header), bd (band edge), tile (icon tile). */
+  --area-reply-tint: #f2faf4;
+  --area-reply-band: #e5f4ea;
+  --area-reply-bd: #c6e5cf;
+  --area-reply-tile: #d3eedb;
+  --area-iv-tint: #f6f4fe;
+  --area-iv-band: #ece9fd;
+  --area-iv-bd: #d6cff9;
+  --area-iv-tile: #e0dafc;
+  --area-draft-tint: #f3f7fe;
+  --area-draft-band: #e6eefc;
+  --area-draft-bd: #c9daf6;
+  --area-draft-tile: #d7e4fb;
+  --area-bad-tint: #fdf4f4;
+  --area-bad-band: #fae8e8;
+  --area-bad-bd: #efcaca;
+  --area-bad-tile: #f6d9d9;
+
+  /* Monogram tiles (one calm hue per company name, never the brand violet): text on tile at 6:1 or more. */
+  --mono-teal-bg: #d3eeea;
+  --mono-teal-fg: #0b5650;
+  --mono-cyan-bg: #d2ebf6;
+  --mono-cyan-fg: #0b5372;
+  --mono-green-bg: #d6efda;
+  --mono-green-fg: #165f2b;
+  --mono-amber-bg: #f5e5bf;
+  --mono-amber-fg: #764606;
+  --mono-orange-bg: #f9dac7;
+  --mono-orange-fg: #85380b;
+  --mono-rose-bg: #f8d7df;
+  --mono-rose-fg: #99193b;
+  --mono-slate-bg: #dce2ee;
+  --mono-slate-fg: #2d4266;
+  --mono-olive-bg: #e4ecc2;
+  --mono-olive-fg: #4a5809;
+
+  color-scheme: light;
+}
+
+.dark {
+  /* Warm stone, the Claude and Conductor family, with depth. Each layer is a clear step lighter than the one under it: sidebar, canvas, card, popover. Cards
+     and the selected rail row also carry a faint light edge along their top (the shadow tokens below), so a raised
+     surface reads as raised, not as a flat rectangle. Text is a soft off-white, not pure white. */
+  --background: #262624;
+  --foreground: #eeece6;
+  --card: #30302e;
+  --card-foreground: #eeece6;
+  --popover: #3a3937;
+  --popover-foreground: #eeece6;
+  --muted: #363533;
+  --muted-foreground: #b0aea5;
+  --subtle: #1b1a19;
+  --border: rgb(222 220 209 / 0.14);
+  --input: #7a7770;
+  --ring: #a79ffb;
+  --brand: #a79ffb;
+  --brand-foreground: #16122e;
+  --primary: #ece9e0;
+  --primary-foreground: #262624;
+  --secondary: #363533;
+  --secondary-foreground: #eeece6;
+  --accent: #2f2e2c;
+  --accent-foreground: #eeece6;
+  --destructive: #ef4444;
+  --sidebar: #1f1e1d;
+  --sidebar-foreground: #eeece6;
+  --sidebar-primary: #ece9e0;
+  --sidebar-primary-foreground: #262624;
+  --sidebar-accent: #2d2c2a;
+  --sidebar-accent-foreground: #eeece6;
+  --sidebar-border: rgb(222 220 209 / 0.12);
+  --sidebar-ring: #a79ffb;
+
+  /* Status colours in dark: softer than the light theme's full strength, tuned to the same visual weight so the yellow
+     does not shout over the red or the green. */
+  --ok: #62d28f;
+  --ok-bg: rgb(34 197 94 / 0.1);
+  --ok-bd: rgb(34 197 94 / 0.26);
+  --ok-dot: #34c46f;
+  --warn: #e6c25c;
+  --warn-bg: rgb(234 179 8 / 0.1);
+  --warn-bd: rgb(234 179 8 / 0.26);
+  --warn-dot: #d6a928;
+  --bad: #f28b8b;
+  --bad-bg: rgb(239 68 68 / 0.1);
+  --bad-bd: rgb(239 68 68 / 0.28);
+  --bad-dot: #ec5b5b;
+  --info: #7fb2f5;
+  --info-bg: rgb(59 130 246 / 0.12);
+  --info-bd: rgb(59 130 246 / 0.28);
+  --info-dot: #4f8fee;
+  --idle: #cfcfd6;
+  --idle-bg: #383734;
+  --idle-bd: #4d4b47;
+  --idle-dot: #71717a;
+
+  --area-reply-tint: #2f3a32;
+  --area-reply-band: #2f4234;
+  --area-reply-bd: #44664e;
+  --area-reply-tile: #2d5139;
+  --area-iv-tint: #36353f;
+  --area-iv-band: #3d3c4a;
+  --area-iv-bd: #5c5980;
+  --area-iv-tile: #4a485b;
+  --area-draft-tint: #30363e;
+  --area-draft-band: #313b47;
+  --area-draft-bd: #456083;
+  --area-draft-tile: #32425a;
+  --area-bad-tint: #3b3130;
+  --area-bad-band: #473231;
+  --area-bad-bd: #77494a;
+  --area-bad-tile: #593f3d;
+
+  --mono-teal-bg: #133632;
+  --mono-teal-fg: #86ddd3;
+  --mono-cyan-bg: #12344a;
+  --mono-cyan-fg: #92d4f2;
+  --mono-green-bg: #143821;
+  --mono-green-fg: #8ddfa0;
+  --mono-amber-bg: #3d2c0d;
+  --mono-amber-fg: #f2c870;
+  --mono-orange-bg: #40240f;
+  --mono-orange-fg: #f6ad82;
+  --mono-rose-bg: #42192a;
+  --mono-rose-fg: #f59fb5;
+  --mono-slate-bg: #212a3d;
+  --mono-slate-fg: #aebfe0;
+  --mono-olive-bg: #2c3310;
+  --mono-olive-fg: #cbdb78;
+
+  /* Raised surfaces in dark: a 1px light edge along the top and a soft contact shadow below. */
+  --shadow-xs: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-sm: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 2px 6px rgb(0 0 0 / 0.32);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --font-serif: ui-serif, "New York", Georgia, serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-bd: var(--ok-bd);
+  --color-ok-dot: var(--ok-dot);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-bd: var(--warn-bd);
+  --color-warn-dot: var(--warn-dot);
+  --color-bad: var(--bad);
+  --color-bad-bg: var(--bad-bg);
+  --color-bad-bd: var(--bad-bd);
+  --color-bad-dot: var(--bad-dot);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-info-bd: var(--info-bd);
+  --color-info-dot: var(--info-dot);
+  --color-idle: var(--idle);
+  --color-idle-bg: var(--idle-bg);
+  --color-idle-bd: var(--idle-bd);
+  --color-idle-dot: var(--idle-dot);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans text-sm antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+}
+
+/* Brand motion (design 10). Each is a no-op under the reduced-motion rule below. */
+/* The K tile knocks twice, once, on first load. */
+@keyframes knock {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  20%,
+  60% {
+    transform: scale(0.92);
+  }
+}
+.knock {
+  animation: knock 260ms ease-in-out 1 both;
+}
+/* A live dot sends out a slow ring instead of fading. The ring colour is the dot's own (--ripple, default the ok dot). */
+@keyframes ripple {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ripple, var(--ok-dot)) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ripple, var(--ok-dot)) 0%, transparent);
+  }
+}
+.ripple {
+  animation: ripple 2.4s ease-out infinite;
+}
+/* Skeletons keep a calm base and a light sweep. With animation off the sweep rests out of view. */
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--foreground) 7%, transparent), transparent);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,23 @@
+# The numbers the Needs you sweep uses (#16). Each must be 1 or more.
+[sweep]
+# Trigger 3 looks at companies in play and the top this-many of the ranked list.
+sponsorship_top_n = 150
+# A company with a picked row, or a named person, on a daily list this many days old counts as in play.
+planned_days = 4
+# First to see (#9, 2026-11-10): no list is built now, so a company he reached this many days ago (any channel) is in
+# play too, as is one he marked Done.
+reached_days = 14
+# An open size or domain item that no list or queue has touched for this many days clears itself.
+stale_days = 14
+
+# Which crawler data gaps ask for his attention (#9, company-first ruling). The rest never reach Needs you.
+[needs_you]
+# The crawler raises a missing-domain item only for a company in play or in the top this-many of the ranked list.
+crawler_scope_top = 150
+# At most this many new missing-domain items from one find_boards run; the rest wait for the next run.
+crawler_cap_per_run = 10
+
+# Job boards that moved (Dec 22): one Needs-you item per company whose board address is gone.
+[moved_boards]
+# Not now keeps the item; it comes back after this many days while the board address is still gone.
+not_now_days = 30

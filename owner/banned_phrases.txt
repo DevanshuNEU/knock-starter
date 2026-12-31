@@ -1,0 +1,12 @@
+# Phrases no draft may use: SCOPE<TAB>EXTENDED-REGEX. Scopes: both, email, dm (a LinkedIn note).
+# A starter list. Add the phrases the owner would never say. An empty or missing file blocks every draft.
+both	leveraged
+both	passionate about
+both	hope this (email )?finds you well
+both	I came across your profile
+both	perfect fit
+both	hit the ground running
+both	track record of
+email	to whom it may concern
+email	dear hiring manager
+both	not[[:space:]]+just[[:space:]]+[a-z]+,[[:space:]]*but

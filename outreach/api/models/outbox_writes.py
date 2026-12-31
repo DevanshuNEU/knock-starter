@@ -1,0 +1,47 @@
+"""The Outbox writes' request bodies. Every write answers with the thread's `OutboxDetail`."""
+from typing import Literal
+
+from pydantic import Field
+
+from outreach.api.models.base import WireRequest
+
+SUBJECT_MAX = 200
+BODY_MAX = 5000
+SetReplyKind = Literal["interested", "not_now", "said_no", "asked_to_stop", "auto_reply"]
+# His Send next and Send now (#9 outreach fixes ruling, 2026-11-14): normal, the front of its account's queue, or the
+# sender's next tick.
+SendPriority = Literal["normal", "next", "now"]
+
+
+class MessageRevisionBody(WireRequest):
+    revision: int = Field(ge=1)
+
+
+class ApproveBody(WireRequest):
+    revision: int = Field(ge=1)
+    priority: SendPriority = "normal"
+    to: str | None = Field(default=None, max_length=320)  # the address the page showed: another one by now is refused
+
+
+class SettleBody(MessageRevisionBody):
+    went_out: bool  # what he saw in Sent: it went out, or it did not
+
+
+class PriorityBody(WireRequest):
+    priority: SendPriority
+    revision: int = Field(ge=1)
+
+
+class SaveMessageBody(WireRequest):
+    subject: str = Field(min_length=1, max_length=SUBJECT_MAX)
+    body: str = Field(min_length=1, max_length=BODY_MAX)
+    revision: int = Field(ge=1)
+
+
+class ImportActionBody(MessageRevisionBody):
+    kind: SetReplyKind | Literal["clear"]
+
+
+class ReplyKindBody(WireRequest):
+    kind: SetReplyKind
+    revision: int = Field(ge=1)

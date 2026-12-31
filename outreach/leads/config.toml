@@ -1,0 +1,54 @@
+# Founder posts (#341, #9 founder posts ruling 2026-11-30). Read by outreach/leads/rules.py.
+#
+# Both sources are free and keyless. DMtheFounder's terms allow its API in "your own tools" and forbid combining it
+# with other sources to find founders' contact details, so nothing here looks a founder up anywhere else. X is read
+# only through its public embed endpoint, one request per post he pastes; Knock never loads an x.com page.
+
+# Off in this copy: the posts are startup engineering jobs. Set to true, and take its job
+# out of OFF in outreach/deploy/jobs.py, if those fit.
+enabled = false
+sample_url = "https://dmthefounder.com/api/v1/sample"
+oembed_url = "https://publish.x.com/oembed"
+
+# DMtheFounder role categories that are his roles when the title alone does not say (#9 job board ruling roles).
+# ml, infra and mobile are out, as on the Jobs list.
+fit_categories = ["founding", "backend", "frontend", "fullstack", "engineering"]
+# A title with one of these words is not his role even when its category says founding or engineering ("Founding
+# Product Designer", "Engineer / Marketer"). Whole words, case blind; checked before the title's role.
+out_titles = ["Designer", "Design", "Marketer", "Marketing", "Growth", "Sales", "Recruiter", "Recruiting",
+              "Operations", "Product Manager", "Community", "Content", "Account Executive", "Chief of Staff"]
+
+# Places outside the US that the Jobs list's location rules do not know, seen in DMtheFounder rows. Whole words, case
+# blind. Posts only: the Jobs list's own lists in outreach/rules/config.toml are unchanged.
+extra_non_us = ["Lagos", "Lekki", "Nigeria", "Abuja", "Uttar Pradesh", "Allahabad", "Prayagraj", "Noida", "Kolkata",
+                "Gurgaon", "Gurugram", "Ahmedabad", "Jaipur", "Indore", "Kochi", "Karachi", "Lahore", "Dhaka",
+                "Accra", "Ghana", "Kampala", "Cairo", "Manila", "Jakarta", "Ho Chi Minh", "Hanoi", "Bogota",
+                "Bogotá", "Medellin", "Medellín", "Buenos Aires", "São Paulo", "Sao Paulo", "Lima", "Santiago"]
+
+# Pay in one of these currencies says the role is not in the US.
+non_us_currency = ["₦", "₹", "€", "£", "¥", "₱", "₨", "৳", "R$", "NGN", "INR", "EUR", "GBP"]
+
+# Searches on X for his own scrolling, shown as links on the Posts page (Latest tab).
+[[searches]]
+label = "Founding engineer"
+query = '''("founding engineer" OR "first engineer" OR "first engineering hire") (hiring OR "DM me") -is:retweet -is:reply lang:en'''
+
+[[searches]]
+label = "I'm hiring, DM me"
+query = '''("I'm hiring" OR "we're hiring") (engineer OR SWE OR developer) ("DM me" OR "email me" OR "reach out") -is:retweet -is:reply lang:en -designer'''
+
+[[searches]]
+label = "New grad"
+query = '''("new grad" OR "recent grad" OR "early career" OR "junior engineer") hiring (engineer OR SWE OR developer) -is:retweet -is:reply lang:en -bootcamp'''
+
+[[searches]]
+label = "Full stack, backend, frontend"
+query = '''("hiring full stack" OR "hiring backend" OR "hiring frontend" OR "hiring software engineers") -is:retweet -is:reply lang:en -staffing'''
+
+[[searches]]
+label = "Just raised"
+query = '''("just raised" OR "our seed round" OR "we raised") hiring engineer -is:retweet -is:reply lang:en'''
+
+[[searches]]
+label = "AI and product engineers"
+query = '''("forward deployed engineer" OR "product engineer" OR "AI engineer") (hiring OR "DM me") -is:retweet -is:reply lang:en'''

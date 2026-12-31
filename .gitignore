@@ -1,0 +1,21 @@
+# Downloaded data and research scratch, too big for git
+.research/
+.ats/
+
+# Cold email: contacts (other people's names and addresses), runtime settings, logs, locks
+mail/contacts.json
+mail/config.json
+mail/*.log
+mail/*.out
+mail/.lock
+mail/*.tmp
+
+# Python, editor and OS clutter
+__pycache__/
+*.pyc
+.DS_Store
+*.pem
+.venv/
+
+# Conductor workspace scratch (the run script's API store lives here)
+.context/

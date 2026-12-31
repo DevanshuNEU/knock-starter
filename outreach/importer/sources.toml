@@ -1,0 +1,17 @@
+# Where each source lives. `~` is the home folder, `{live}` is the live checkout, `{mail_home}` is
+# OUTREACH_MAIL_HOME when it is set and `{live}/mail` otherwise. `local_storage` is a glob: the newest match by
+# name is read. The files under Application Support sit outside the repo because they hold his data.
+[paths]
+data_js = "{live}/dashboard/data.js"
+local_storage = "~/Library/Application Support/outreach/import/outreach-backup-*.json"
+contacts_json = "{mail_home}/contacts.json"
+send_log = "{mail_home}/send.log"
+radar_db = "~/Knock/owner/import/radar.db"
+devboard = "~/Knock/owner/import/job-state.json"
+contacted_txt = "~/Knock/owner/contacted.txt"
+company_notes = "~/Knock/owner/import/companies"
+interview_prep = "~/Knock/owner/interview-prep/companies"
+curated_touches = "~/Library/Application Support/outreach/import/curated_touches.csv"
+
+[overrides]
+path = "~/Library/Application Support/outreach/import/overrides.toml"

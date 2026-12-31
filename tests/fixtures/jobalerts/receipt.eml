@@ -1,0 +1,10 @@
+From: Acme Careers <acme@myworkday.test>
+To: candidate@example.com
+Subject: Thank you for applying to Acme
+Date: Tue, 22 Dec 2026 12:00:00 +0000
+Message-ID: <receipt-1@myworkday.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Thank you for your application for Software Engineer, Platform. You can check its status here:
+https://acme.wd5.myworkdayjobs.com/en-US/External/userHome

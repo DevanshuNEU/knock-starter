@@ -1,0 +1,3 @@
+# A test copy of config.toml with one reader switched off.
+[off]
+careers_site = "testing the off switch"

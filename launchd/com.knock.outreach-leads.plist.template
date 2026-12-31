@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Founder posts (#341, #9 founder posts ruling 2026-11-30): every 30 minutes, read DMtheFounder's free, keyless
+  sample (the 10 newest roles) once and store each new role in `lead_post` with its verdict, for the Posts page. One
+  request a run, no key, no cost. It never reads x.com and never looks a founder up anywhere else.
+
+  StartInterval misses runs while the Mac sleeps, and that is safe: the sample is the newest 10, so a missed run
+  only loses roles if more than 10 came out meanwhile. A rerun stores nothing twice.
+
+  It follows the deploy tool's one convention (#17, outreach/deploy/jobs.py): WorkingDirectory is the live checkout,
+  the program is the checkout's venv python run as a module, and both streams go to the log. Placeholders, filled by
+  the deploy tool: {{LIVE_CHECKOUT}} is the live checkout, {{LOG_PATH}} the log file. Nothing else is filled; the
+  store is the default.
+
+  Not installed by the repo, and never loaded from a worktree. Installing it goes through the deploy tool
+  (python -m outreach.deploy plan, then install). To remove it:
+    launchctl bootout gui/$(id -u)/com.knock.outreach-leads
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.knock.outreach-leads</string>
+  <key>WorkingDirectory</key>
+  <string>{{LIVE_CHECKOUT}}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>{{LIVE_CHECKOUT}}/.venv/bin/python</string>
+    <string>-m</string>
+    <string>outreach.leads</string>
+    <string>poll</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>1800</integer>
+  <key>StandardOutPath</key>
+  <string>{{LOG_PATH}}</string>
+  <key>StandardErrorPath</key>
+  <string>{{LOG_PATH}}</string>
+</dict>
+</plist>

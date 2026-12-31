@@ -1,0 +1,8 @@
+# Who this copy of Knock belongs to. Replace every FILL_IN. Until then Knock drafts nothing (outreach/owner.py).
+
+# The name that signs an email.
+name = "FILL_IN: your name"
+# The one link every signature carries, as a full link: your site, or your LinkedIn profile.
+link = "FILL_IN: https://your-site-or-linkedin-profile"
+# What you do and want, in a few words. It goes in the drafting prompts, after "You write for <name>,".
+about = "FILL_IN: a project manager looking for a full-time role"

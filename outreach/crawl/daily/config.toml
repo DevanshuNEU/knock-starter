@@ -1,0 +1,35 @@
+# The once-a-day readers of big companies' own public job lists (job plan step 3, part B). Loaded by config.py, which
+# refuses values outside the ranges it checks. Every request also obeys robots.txt and sends the declared User-Agent of
+# outreach/crawl/config.toml, in code, whatever this file says.
+
+# Seconds between two requests to one host, and between two requests to one Workday data center (it serves many
+# tenants from one address).
+page_gap_s = 3.0
+workday_gap_s = 10.0
+# Boards read in one tick at most, and seconds into the pass after which no new board starts and no more job pages
+# are fetched. Boards not reached stay due, first in line next tick.
+reads_per_tick = 40
+budget_s = 300
+# Job pages fetched in one read at most: new postings that pass the title and US filters first, then known postings
+# the store has no text for yet.
+pages_per_read = 40
+# Sitemap files read for one site at most (a sitemap index names its parts), and list pages of one Jobvite company.
+sitemap_files_max = 25
+jobvite_pages_max = 20
+# Hours after a good read before a board is read again: once a day.
+read_every_h = 24
+# After a refused or failed read, wait this many days before the next try, one entry per failure in a row; the last
+# entry repeats. A refusal (429, 403, challenge page, timeout, server error) also stops its host or Workday data center
+# for a day, so no other board there is asked meanwhile. Nothing is ever dropped: every board keeps its place and is
+# read in full the day its site answers, so postings from the days in between still arrive.
+retry_days = [1, 1, 2, 3]
+# A Workday board is read through its tenant sitemap once its list API has refused it and it has had no good read for
+# this many hours (the list API is tried first and keeps its own breaker).
+workday_after_h = 20
+# robots.txt is kept this many hours before it is asked for again (RFC 9309).
+robots_keep_h = 24
+
+# Readers switched off, each with the reason, as [ats_off] in outreach/crawl/config.toml. A reader named here sends
+# nothing and writes nothing; its boards keep their state. Deleting the line turns it back on. A name that is not one
+# of these readers fails at load: workday_sitemap, careers_site, jobvite.
+[off]

@@ -1,0 +1,22 @@
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <url>
+        <loc>https://careers.initech.example/global/en</loc>
+        <lastmod>2026-12-21T18:12:44+00:00</lastmod>
+        <changefreq>daily</changefreq>
+    </url>
+    <url>
+        <loc>https://careers.initech.example/global/en/c/engineering-jobs</loc>
+        <lastmod>2026-12-21T18:12:44+00:00</lastmod>
+        <changefreq>daily</changefreq>
+    </url>
+    <url>
+        <loc>https://careers.initech.example/global/en/job/INITGLOBAL2032156EXTERNALENGLOBAL/Software-Engineer-App-Development</loc>
+        <lastmod>2026-12-10T16:58:21+00:00</lastmod>
+        <changefreq>daily</changefreq>
+    </url>
+    <url>
+        <loc>https://careers.initech.example/global/en/job/INITGLOBAL2032249EXTERNALENGLOBAL/Inside-Account-Executive</loc>
+        <lastmod>2026-12-10T16:58:21+00:00</lastmod>
+        <changefreq>daily</changefreq>
+    </url>
+</urlset>

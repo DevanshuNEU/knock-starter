@@ -1,0 +1,15 @@
+# Workday job alerts by email (Dec 22): which boards to ask him to set an alert on, and how the alert reader reads
+# the mailbox. Keep each key on one line: tests replace single lines of this file.
+
+# How many boards the Needs you item lists: the ones Knock cannot read, ranked by the fitting jobs a month they listed.
+top = 30
+# The days before a board's last good read whose fitting jobs rank it.
+window_days = 90
+# With no place yet, the first read starts this many days back.
+first_read_days = 3
+# One read covers at most this many days; a read starts this many hours before where the last one ended, so mail
+# Exchange files late is still read (the ids already read are skipped).
+slice_days = 3
+overlap_hours = 48
+# Slices one run reads at most, so a long gap (Mail.app closed for days) catches up over a few runs.
+slices_per_run = 6

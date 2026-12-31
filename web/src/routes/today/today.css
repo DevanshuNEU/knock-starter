@@ -1,0 +1,278 @@
+/* Today (band-v2). One grid for the strip and the cards, so every edge is the same line:
+   edge | icon line (1px border + pad) | text line (icon line + mark) | right line (width - 1px - pad),
+   plus a half line at 50% where the second count of the strip starts. */
+.today {
+  --gutter: 16px;
+  --pad: 16px;
+  --mark: 40px; /* icon line to text line: a 28px tile plus 12px */
+  --rule: 4px; /* the colored top rule on every count and every card */
+  --head: 44px; /* card header height under the rule, so paired headers share both edges */
+  padding: 24px 24px 48px; /* no max width: Today fills the content area at every window size */
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Each area's ink is an existing role; its surfaces are the --area tokens. Calm is Knock's idle grey. */
+.today [data-area='reply'] { --ink: var(--ok); --tint: var(--area-reply-tint); --band: var(--area-reply-band); --bd: var(--area-reply-bd); --tile: var(--area-reply-tile); }
+.today [data-area='iv'] { --ink: var(--brand); --tint: var(--area-iv-tint); --band: var(--area-iv-band); --bd: var(--area-iv-bd); --tile: var(--area-iv-tile); }
+.today [data-area='draft'] { --ink: var(--info); --tint: var(--area-draft-tint); --band: var(--area-draft-band); --bd: var(--area-draft-bd); --tile: var(--area-draft-tile); }
+.today [data-area='bad'] { --ink: var(--bad); --tint: var(--area-bad-tint); --band: var(--area-bad-band); --bd: var(--area-bad-bd); --tile: var(--area-bad-tile); }
+.today [data-area='calm'] { --ink: var(--idle); --tint: var(--subtle); --band: var(--muted); --bd: var(--border); --tile: var(--idle-bd); }
+/* Apply today is his own work, not a status: the ink is the text color itself, on the neutral surfaces. */
+.today [data-area='apply'] { --ink: var(--foreground); --tint: var(--subtle); --band: var(--muted); --bd: var(--border); --tile: var(--idle-bd); }
+
+.today .num,
+.today time { font-variant-numeric: tabular-nums; }
+.today a:focus-visible,
+.today button:focus-visible,
+.today summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+
+/* The answer starts on the icon line, the same line as every count and every card icon. */
+.today .answer { margin: 0 0 16px; padding-left: calc(1px + var(--pad)); font-size: 24px; line-height: 1.25; letter-spacing: -0.01em; font-weight: 400; color: var(--muted-foreground); text-wrap: balance; }
+.today .answer strong { color: var(--foreground); font-weight: 600; }
+
+.today .board { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: 's s' 'r d' 'a a' 'i b'; gap: var(--gutter); align-items: stretch; }
+.today .area[data-area='reply'] { grid-area: r; }
+.today .area[data-area='apply'] { grid-area: a; }
+.today .area[data-area='iv'] { grid-area: i; }
+.today .area[data-area='draft'] { grid-area: d; }
+.today .area[data-area='bad'],
+.today .area[data-area='calm'] { grid-area: b; }
+
+/* The strip: one box over each column, split at the column's half line, two counts per box. */
+.today .strip { grid-area: s; display: grid; grid-template-columns: subgrid; }
+.today .sbox { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.today .stage { position: relative; display: block; color: inherit; text-decoration: none; padding: 12px var(--pad); border-top: var(--rule) solid var(--ink); }
+.today .stage + .stage::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--border); }
+.today .stage:hover { background: var(--tint); }
+.today .stage:focus-visible { outline-offset: -2px; border-radius: 0; }
+.today .stage .top { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; }
+.today .stage .n { font-size: 32px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; color: var(--ink); }
+.today .stage .lbl { font-weight: 500; }
+.today .stage .sub { display: block; font-size: 13px; color: var(--muted-foreground); }
+
+.today .tile { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; background: var(--tile); color: var(--ink); }
+
+/* A card: rule, band, body. Icons hang on the icon line; all text starts on the text line. */
+.today .area { min-width: 0; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; overflow-wrap: anywhere; }
+.today .ahead { display: grid; grid-template-columns: var(--mark) minmax(0, 1fr) auto; align-items: center; min-height: calc(var(--head) + var(--rule)); padding: 0 var(--pad); background: var(--band); border-top: var(--rule) solid var(--ink); border-bottom: 1px solid var(--bd); }
+.today .ahead h2 { margin: 0; font-size: 16px; line-height: 1.25; font-weight: 600; }
+.today .ahead .aside-note { justify-self: end; padding-left: 12px; font-size: 13px; color: var(--muted-foreground); }
+.today .abody { flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 16px var(--pad); }
+.today .on-text { margin-left: var(--mark); }
+.today .abody > .bottom { margin-top: auto; } /* the last block sits on the card's bottom edge, so paired cards end together */
+.today .hang { display: grid; grid-template-columns: var(--mark) minmax(0, 1fr); align-items: baseline; }
+.today .hang > svg { align-self: center; margin-left: 6px; }
+
+.today .rows { list-style: none; margin: 0; padding: 0; }
+.today .rows > li { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.today .rows > li:first-child { padding-top: 0; }
+.today .rows > li:last-child { padding-bottom: 0; border-bottom: 0; }
+
+/* Reply rows: name | time on the half line | button on the right line. */
+.today .reply { display: grid; grid-template-columns: var(--mark) calc(50% + var(--pad) - var(--mark)) minmax(0, 1fr) auto; align-items: baseline; }
+.today .reply .dot { grid-column: 1; grid-row: 1; align-self: start; width: 6px; height: 6px; margin: 7.5px 0 0 11px; border-radius: 50%; background: var(--ok-dot); }
+.today .reply .who { grid-column: 2; grid-row: 1; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; min-width: 0; padding-right: 12px; }
+.today .reply .co { font-weight: 600; }
+.today .reply .role,
+.today .reply time { color: var(--muted-foreground); }
+.today .reply time { grid-column: 3; grid-row: 1; font-size: 13px; }
+.today .reply .quote { grid-column: 2 / 4; margin: 4px 0 0; max-width: 60ch; padding-right: 16px; }
+.today .reply .holds { grid-column: 2 / 4; margin: 4px 0 0; font-size: 13px; color: var(--muted-foreground); }
+.today .reply .act { grid-column: 4; grid-row: 1 / span 3; align-self: center; }
+
+/* Apply today rows: number on the icon line | title and company on the text line | the fact and when, from the right
+   column's icon line (under the strip's third count) | both buttons on the right line. The card spans both columns, so
+   the third column starts at (row + the card's border and pad - gutter) * 7/12 + gutter. */
+.today .apply { display: grid; grid-template-columns: var(--mark) calc((100% + 2px + 2 * var(--pad) - var(--gutter)) * 7 / 12 + var(--gutter) - var(--mark)) minmax(0, 1fr) auto; align-items: baseline; }
+.today .apply .rk { grid-column: 1; grid-row: 1; padding-left: 8px; font-size: 13px; color: var(--muted-foreground); }
+.today .apply .job { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; min-width: 0; padding-right: 16px; }
+.today .apply .ttl { font-weight: 600; color: var(--foreground); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
+.today .apply a.ttl:hover { text-decoration-color: currentColor; }
+.today .apply .co { color: var(--muted-foreground); }
+.today .apply .why-row { grid-column: 3; grid-row: 1; display: flex; flex-direction: column; min-width: 0; padding-right: 16px; font-size: 13px; }
+.today .apply .fact { font-weight: 500; }
+.today .apply .src, .today .apply time { color: var(--muted-foreground); }
+.today .apply .act { grid-column: 4; grid-row: 1; align-self: center; display: flex; gap: 8px; }
+.today .apply .copy-fallback { grid-column: 2 / -1; margin-top: 12px; display: grid; gap: 8px; justify-items: start; font-size: 13px; }
+.today .apply .copy-fallback p { margin: 0; }
+.today .apply .ev-check { align-self: flex-start; }
+.today .apply .ev-ask { grid-column: 2 / -1; margin-top: 12px; display: grid; gap: 8px; justify-items: start; font-size: 13px; }
+.today .apply .ev-ask p { margin: 0; }
+.today .apply .ev-ask .err { color: var(--foreground); }
+.today .apply .ev-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.today .apply .copy-fallback textarea { width: 100%; padding: 8px; border: 1px solid var(--input); border-radius: 6px; background: var(--card); color: var(--foreground); font: inherit; resize: vertical; }
+/* The copy button: both labels share one cell, so "Copied" never changes its width. */
+.today .tbtn.copy { display: inline-grid; place-items: center; }
+.today .tbtn.copy > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 4px; }
+.today .tbtn.copy .lbl-done,
+.today .tbtn.copy[data-copied] .lbl-rest { opacity: 0; }
+.today .tbtn.copy[data-copied] .lbl-done { opacity: 1; }
+.today .lead { margin: 0; font-weight: 600; }
+.today .muted { margin: 0 0 8px; color: var(--muted-foreground); }
+.today .empty { display: flex; flex-direction: column; gap: 4px; }
+
+/* A footer line: words on the text line, its link on the right line. */
+.today .endline { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: baseline; margin: 0; font-size: 13px; }
+.today .endline > span { color: var(--muted-foreground); }
+.today .endline + .endline,
+.today .endline + [role='alert'] { margin-top: 8px; }
+.today .ruled { padding-top: 12px; border-top: 1px solid var(--border); }
+
+/* Interview prep: three equal columns from the text line to the right line; buttons share one bottom row. */
+.today .ivgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 16px; margin-left: var(--mark); flex: 1; }
+.today .ivc { display: flex; flex-direction: column; min-width: 0; }
+.today .ivhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.today .ivc h3 { margin: 0; min-width: 0; font-size: 16px; line-height: 1.5; font-weight: 600; }
+.today .ivc .when { margin: 0; font-size: 13px; color: var(--muted-foreground); }
+.today .prep { list-style: none; margin: 12px 0 16px; padding: 0; border-top: 1px solid var(--border); font-size: 13px; }
+.today .prep li { display: flex; align-items: baseline; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.today .prep li .d { margin-left: auto; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.today .prep li.none { color: var(--muted-foreground); }
+.today .ivc .tbtn { margin-top: auto; align-self: flex-start; }
+
+/* First calls by channel: the title on the text line, the totals on the right line, one count per channel below. */
+.today .calls .endline > .calls-title { color: var(--foreground); font-weight: 500; }
+.today .calls-list { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 24px; row-gap: 4px; font-size: 13px; }
+.today .calls-list .num { font-weight: 600; }
+.today .calls-list .wk,
+.today .calls-list li.none { color: var(--muted-foreground); }
+
+/* Drafts: counts right-aligned on the tile's right edge, words on the text line. */
+.today .tally { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.today .tally li { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; align-items: baseline; }
+.today .tally .num { text-align: right; font-weight: 600; }
+.today .warnword { color: var(--warn); }
+.today .badword { color: var(--bad); }
+
+/* Broken, a source that is out: icon | what failed | what it hid on the first line; where, how long and what happens
+   next below, under the name. */
+.today .src { display: grid; grid-template-columns: var(--mark) minmax(0, 1fr) auto; row-gap: 2px; align-items: baseline; }
+.today .rows > li.src { padding: 8px 0; }
+.today .rows > li.src:first-child { padding-top: 0; }
+.today .src svg { color: var(--bad); margin-left: 6px; align-self: center; }
+.today .src .site { font-weight: 600; }
+.today .src .cost { padding-left: 12px; color: var(--bad); font-size: 13px; text-align: right; white-space: nowrap; }
+.today .src .cost.none { color: var(--muted-foreground); }
+.today .src .detail { grid-column: 2 / -1; font-size: 13px; color: var(--muted-foreground); }
+/* Broken, what waits for a date: the same row, never red, set apart by the line above it. */
+.today .rows.paused { border-top: 1px solid var(--border); padding-top: 12px; }
+.today .rows.paused svg { color: var(--muted-foreground); }
+/* Broken, a failed job: icon | job | what failed, on the half line (under "job sources failing"). */
+.today .fail { display: grid; grid-template-columns: var(--mark) calc(50% + var(--pad) - var(--mark)) minmax(0, 1fr); align-items: center; }
+.today .rows > li.fail { padding: 8px 0; }
+.today .rows > li.fail:first-child { padding-top: 0; }
+.today .rows > li.fail:last-child { padding-bottom: 0; }
+.today .fail svg { color: var(--bad); margin-left: 6px; }
+.today .fail .site { font-weight: 600; padding-right: 12px; }
+.today .fail .what { color: var(--bad); }
+.today .notes { display: grid; gap: 4px; }
+.today .why { margin: 0 0 0 var(--mark); font-size: 13px; color: var(--muted-foreground); }
+.today .okline { margin: 0; font-size: 13px; }
+.today .okline svg { color: var(--ok); }
+.today .okline.badline svg { color: var(--bad); }
+.today .brk-act { margin-left: var(--mark); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.today details.jobs > summary { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; color: var(--muted-foreground); font-size: 13px; cursor: pointer; list-style: none; }
+.today details.jobs > summary::-webkit-details-marker { display: none; }
+.today details.jobs > summary:hover { color: var(--foreground); }
+.today details.jobs[open] { flex-basis: 100%; min-width: 0; }
+.today details.jobs[open] > summary svg { transform: rotate(90deg); }
+.today details.jobs > div { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+/* Controls: Knock's Button at the design's 32px and 13px; links underline in the input grey. */
+.today .tbtn { height: 32px; padding: 0 12px; font-size: 13px; box-shadow: none; }
+.today .tbtn[data-variant='outline'] { border-color: var(--input); background: var(--card); }
+.today .tlink { color: var(--foreground); text-decoration: underline; text-decoration-color: var(--input); text-underline-offset: 3px; font-size: 13px; font-weight: 500; white-space: nowrap; background: none; border: 0; padding: 0; cursor: pointer; }
+.today .tlink:hover { text-decoration-color: currentColor; }
+.today .tlink:disabled { cursor: default; opacity: 0.6; }
+
+/* States */
+.today .skel { opacity: 0; animation: today-appear 0s linear 250ms forwards; }
+@keyframes today-appear { to { opacity: 1; } }
+.today .skel-board { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gutter); }
+.today .errbox { max-width: 640px; padding-left: calc(1px + var(--pad)); }
+.today .errbox h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.25; letter-spacing: -0.01em; font-weight: 600; }
+.today .errbox p { margin: 0 0 16px; color: var(--muted-foreground); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .today .stage { transition: background-color 150ms cubic-bezier(0.25, 1, 0.5, 1); }
+  .today .tbtn.copy > span { transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1); }
+}
+
+/* Wide windows, 1800 px and up: four equal tracks, three columns each of the 12-column grid. One strip box per track;
+   Replies takes two tracks under its two counts, Drafts and Broken one each, and Interview prep spans all four below
+   with one company per track. Below 1800 a track would drop under about 360 px, too narrow for card copy beside the
+   icon line, so the two columns stay. */
+@media (min-width: 1800px) {
+  .today .board { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: 's s s s' 'r r d b' 'a a a a' 'i i i i'; }
+  /* Apply today spans all four tracks: the fact and when start on the third track's icon line, under Drafts. */
+  .today .apply { grid-template-columns: var(--mark) calc((100% + 2px + 2 * var(--pad) - 3 * var(--gutter)) / 2 + 2 * var(--gutter) - var(--mark)) minmax(0, 1fr) auto; }
+  /* The strip's two boxes give way to four: each count is its own box, its rule drawn inside the 1px border. */
+  .today .sbox { display: contents; }
+  .today .stage { overflow: hidden; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding-top: calc(12px + var(--rule)); }
+  .today .stage::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: var(--rule); background: var(--ink); }
+  .today .stage + .stage::before { content: none; }
+  .today .stage:focus-visible { border-radius: 10px; }
+  /* Reply times start on the second track's text line, under the interviewing count. */
+  .today .reply { grid-template-columns: var(--mark) calc(50% + var(--pad) + 1px + var(--gutter) / 2 - var(--mark)) minmax(0, 1fr) auto; }
+  /* One company per track: each starts on its track's text line and ends on its right line. */
+  .today .ivgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: calc(var(--gutter) + 2px + 2 * var(--pad) + var(--mark)); }
+}
+
+@media (max-width: 1180px) {
+  .today .board { grid-template-columns: minmax(0, 1fr); grid-template-areas: 's' 'r' 'a' 'i' 'd' 'b'; }
+  /* One column: the fact and when go under the company, the buttons stay on the right line. */
+  .today .apply { grid-template-columns: var(--mark) minmax(0, 1fr) auto; }
+  .today .apply .why-row { grid-column: 2; grid-row: 2; flex-direction: row; flex-wrap: wrap; column-gap: 16px; margin-top: 4px; }
+  .today .apply .act { grid-column: 3; grid-row: 1 / span 2; }
+  .today .strip { grid-template-columns: minmax(0, 1fr); gap: var(--gutter); }
+  .today .skel-board { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 760px) {
+  .today { --mark: 36px; padding: 16px 16px 48px; }
+  .today .answer { font-size: 20px; }
+  .today .ahead { grid-template-columns: var(--mark) minmax(0, 1fr); padding-top: 8px; padding-bottom: 8px; }
+  .today .ahead .aside-note { grid-column: 2; justify-self: start; padding-left: 0; }
+  .today .stage .n { font-size: 24px; }
+  .today .tbtn { height: auto; min-height: 44px; min-width: 44px; width: 100%; white-space: normal; }
+  .today .reply { grid-template-columns: var(--mark) minmax(0, 1fr); }
+  .today .reply > * { grid-column: 2; }
+  .today .reply .dot { grid-column: 1; }
+  .today .reply time { grid-column: 2; grid-row: auto; }
+  .today .reply .quote,
+  .today .reply .holds { grid-column: 2; padding-right: 0; }
+  .today .reply .act { grid-column: 2; grid-row: auto; margin-top: 8px; }
+  .today .ivgrid { grid-template-columns: minmax(0, 1fr); }
+  .today .ivc .tbtn { margin-top: 0; }
+  .today .endline { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .today .fail { grid-template-columns: var(--mark) minmax(0, 1fr); }
+  .today .apply { grid-template-columns: var(--mark) minmax(0, 1fr); }
+  .today .apply .act { grid-column: 2; grid-row: auto; flex-direction: column; margin-top: 8px; }
+  .today .apply .copy-fallback, .today .apply .ev-ask { grid-column: 2; }
+  .today .apply .ev-check { flex-basis: 100%; }
+  .today .apply a.ttl { padding: 2px 0; line-height: 1.5; } /* a title link at least 24 px tall */
+  .today .fail .what { grid-column: 2; }
+  .today .tlink { display: inline-flex; align-items: center; min-height: 44px; }
+  .today details.jobs > summary { min-height: 44px; }
+}
+
+/* The last runs' own Counts toggles, opened from Broken on a phone: at least 24 px tall and apart. */
+@media (max-width: 760px) {
+  .today details.jobs details > summary { display: inline-flex; align-items: center; min-height: 24px; }
+}
+
+/* New calls from his mail: dot on the icon line | what and when on the text line | Keep and Not a call on the right
+   line, the same rhythm as a reply row. */
+.today .newcall { display: grid; grid-template-columns: var(--mark) minmax(0, 1fr) auto; align-items: baseline; }
+.today .newcall .dot { grid-column: 1; grid-row: 1; align-self: start; width: 6px; height: 6px; margin: 7.5px 0 0 11px; border-radius: 50%; background: var(--ink); }
+.today .newcall .what { grid-column: 2; grid-row: 1; margin: 0; padding-right: 16px; }
+.today .newcall .co { font-weight: 600; }
+.today .newcall .detail { grid-column: 2; margin: 4px 0 0; padding-right: 16px; font-size: 13px; color: var(--muted-foreground); }
+.today .newcall .detail.err { grid-column: 2 / -1; color: var(--foreground); }
+.today .newcall .act { grid-column: 3; grid-row: 1 / span 2; align-self: center; display: flex; align-items: center; gap: 16px; }
+
+@media (max-width: 760px) {
+  .today .newcall { grid-template-columns: var(--mark) minmax(0, 1fr); }
+  .today .newcall .act { grid-column: 2; grid-row: auto; margin-top: 8px; flex-direction: column; align-items: stretch; gap: 0; }
+}

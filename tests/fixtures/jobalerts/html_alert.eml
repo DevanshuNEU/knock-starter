@@ -1,0 +1,56 @@
+From: Acme Careers <acme@myworkday.test>
+To: candidate@example.com
+Subject: Job Alert: Software jobs in the US
+Date: Mon, 21 Dec 2026 13:05:00 +0000
+Message-ID: <alert-html-1@myworkday.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="b1"
+
+--b1
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hello,
+
+The following jobs match your job alert "Software jobs in the US".
+
+Software Engineer, Platform
+Santa Clara, CA
+Posted Today
+https://acme.wd5.myworkdayjobs.com/en-US/External/job/Santa-Clara-CA/Software-Engine=
+er--Platform_R12345?source=3DJobAlert
+
+Backend Engineer I
+2 Locations
+Posted Yesterday
+https://acme.wd5.myworkdayjobs.com/en-US/External/details/Backend-Engineer-I_JR-0099=
+1?source=3DJobAlert
+
+Manage your job alerts: https://acme.wd5.myworkdayjobs.com/en-US/External/userHome
+
+--b1
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+<html><body>
+<p>Hello,</p>
+<p>The following jobs match your job alert &quot;Software jobs in the US&quot;.</p>
+<table>
+<tr><td><a href=3D"https://acme.wd5.myworkdayjobs.com/en-US/External/job/Santa-=
+Clara-CA/Software-Engineer--Platform_R12345?source=3DJobAlert">Software Engine=
+er, Platform</a></td></tr>
+<tr><td>Santa Clara, CA</td></tr>
+<tr><td>Posted Today</td></tr>
+<tr><td><a href=3D"https://acme.wd5.myworkdayjobs.com/en-US/External/details/B=
+ackend-Engineer-I_JR-00991?source=3DJobAlert">Backend Engineer I</a></td></tr>
+<tr><td>2 Locations</td></tr>
+<tr><td>Posted Yesterday</td></tr>
+<tr><td><a href=3D"https://acme.wd5.myworkdayjobs.com/en-US/External/job/Santa-=
+Clara-CA/Software-Engineer--Platform_R12345?source=3DJobAlert">View Job</a></t=
+d></tr>
+</table>
+<p><a href=3D"https://acme.wd5.myworkdayjobs.com/en-US/External/userHome">Mana=
+ge job alerts</a></p>
+</body></html>
+
+--b1--

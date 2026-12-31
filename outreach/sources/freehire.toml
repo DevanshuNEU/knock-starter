@@ -1,0 +1,59 @@
+# freehire.me as a lead to US early-career boards (#115). Read by outreach/sources/freehire.py; any change here
+# changes the source version.
+#
+# freehire's terms allow the API without a plan "for personal and non-commercial use: your own job search, research,
+# or a tool you run for yourself" (checked 2026-10-27). Stay inside the documented API and never work around a rate
+# limit.
+
+enabled = true
+search_url = "https://freehire.me/api/v1/jobs/search"  # the lean search: no posting bodies, Knock reads the board
+page_size = 100  # the API's cap
+max_pages = 20  # at most 2,000 postings a run; hitting it is counted in the summary
+days = 3  # posted_within_days on the daily run; a backfill passes --days
+
+countries = ["us"]
+seniority = ["junior", "intern"]
+# freehire's engineering categories. Design, hardware, embedded, IT support and the rest are left out.
+categories = ["software_engineering", "fullstack", "backend", "frontend", "mobile", "devops", "sre", "qa", "security",
+              "data_engineering", "data_science", "ml_ai", "ai_engineering"]
+
+# freehire's company types for staffing and outsourcing firms: work tier 3, like the LCA staffing rule.
+staffing_types = ["agency", "outstaff", "outsource"]
+
+# freehire platform name -> board.ats. Only platforms with a crawler adapter; a platform whose reader is switched off
+# in crawl/config.toml [ats_off] is not asked for. wellfound and ycombinator are never here (#46).
+[platforms]
+ashby = "ashby"
+bamboohr = "bamboohr"
+breezy = "breezy"
+greenhouse = "greenhouse"
+jazzhr = "jazzhr"
+lever = "lever"
+oracle = "oracle_orc"
+pinpoint = "pinpoint"
+recruitee = "recruitee"
+rippling = "rippling"
+smartrecruiters = "smartrecruiters"
+teamtailor = "teamtailor"
+workable = "workable"
+workday = "workday"
+
+# The jobs themselves, for companies whose own board Knock cannot read right now (outreach/sources/freehire_jobs.py, his
+# yes of Dec 26): Workday while it is quiet or refuses Knock, and iCIMS while it is down.
+[jobs]
+enabled = true
+search_url = "https://freehire.me/api/v1/agent/jobs/search"  # the same search with the full description
+job_url = "https://freehire.me/api/v1/jobs/"  # one job, to ask whether it is still open
+window_days = 30  # a full pass: jobs freehire first recorded this recently
+full_every_days = 7  # between full passes a day's run reads only what is new since the last one
+overlap_days = 2
+interval_s = 3  # seconds between requests; the API allows 300 a minute, 2 a second when paging
+max_pages = 34  # a source and category; past about 3,400 jobs the API's order breaks and pages repeat
+confirm_after_days = 3  # a job no pass has shown for this long is asked about by itself
+confirm_per_run = 100
+short_text = 300  # a description under this many characters is a stub: kept out, so no rule trusts it
+
+# freehire source name -> board.ats. The part of `external_id` before the colon is the board's own address.
+[jobs.sources]
+workday = "workday"
+jibe = "icims"

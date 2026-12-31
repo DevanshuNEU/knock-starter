@@ -1,0 +1,183 @@
+# Ranker config (#6). Every number here is a starting call, checked monthly against the outcome report.
+# A change to this file is a new ranker version (see version.py), never a crawl.
+
+[ranker]
+keep_versions = 3
+size_check_top_n = 100
+many_postings = 80
+lca_software_many = 25
+funding_window_months = 18
+lca_recent_years = 2
+hn_post_days = 90
+diff_min_rank_move = 25
+diff_top_n = 50
+lca_wage_min_filings = 3
+
+# Weights. His ranking rule (2026-12-21): big companies first, they hire through a steady process; then E-Verify or
+# H-1B history; small companies stay only with more than 10 people, ranked below big ones. So:
+# - big (320) is larger than every other weight but staffing_risk added together plus the worst other negative
+#   (127 + 160 + 9 = 296), so a big company always ranks above one that is not big;
+# - sponsor_history (160) is larger than every ordinary weight added together plus the worst other negative
+#   (127 + 9 = 136), so among companies equal on big, E-Verify or H-1B history comes next;
+# - staffing_risk (700) is the one bottom push: larger than every other weight added together plus the worst other
+#   negative (607 + 9 = 616), so a company it hits sorts below all the rest and stays on the list.
+# Each keeps room above its limit, so a tilt raised to its cap still loads.
+# Both order weights count in full whatever their confidence. small and large_later_stage are retired at 0: size ranks
+# through big now, and their reasons stay stored. The loader and its tests pin all of it.
+[weights]
+live_role = 40.0
+posting_sponsors = 10.0
+everify = 12.0
+cap_exempt = 10.0
+pay_level = 10.0
+lca_junior = 12.0
+small = 0.0
+reachable_person = 3.0
+funding = 6.0
+hiring_velocity = 8.0
+interview_like = 6.0
+profile_fit = 10.0
+staffing_risk = 700.0
+large_later_stage = 0.0
+big = 320.0
+sponsor_history = 160.0
+
+# Size (2026-12-21, his ranking rule). The only size hide is tiny_at_most: a size of 10 people or fewer on evidence of a
+# trusted confidence (size_confidences) hides a company (whole number, 0 to 10). Nothing over any size line hides any
+# more. size_over and the two likely_large bars now feed the big signal instead: a size over size_over is big, and so
+# is a company with no size on file that has more open roles than likely_large_open_roles or more software H-1B
+# filings in one fiscal year than likely_large_lca_software (each a whole number of at least 25). The giants list
+# (giants.toml) and his big employer list are big too. Calibrated on the live store (2026-10-27): of 360 companies
+# with a size of 300 or less on file, 4 have more than 100 open roles (1.1%), and 84 of 242 known over 300 do
+# (precision 95%). The LCA bar is the research's large-filer edge (101 or more filings a year).
+[hide]
+size_over = 300
+size_confidences = ["confirmed", "estimate"]
+likely_large_open_roles = 100
+likely_large_lca_software = 100
+tiny_at_most = 10
+
+[live_role]
+intern_junior = 0.4
+level_role = 0.7
+any_us_role = 0.15
+fresh_days = [14, 30, 60]
+fresh_bonus = [0.3, 0.15, 0.05]
+# An early career fit is the best posting before a fresher SWE II or open level role only while it is at most this
+# many days old (an age from first seen counts the same; no age at all keeps the preference). 1 to 365.
+early_career_max_age_days = 90
+
+# The level_role lane's base value by the level tier of the best posting (set for someone early in
+# their career). A title with no level that asks 2 years or fewer counts as early_career (see
+# roles.rank_tier). Any other tier falls back to level_role. Each value is 0 to 1; the freshness bonus is added on top
+# and the sum is capped at 1.0. Only values move here, never a weight, so the bottom push and the tilt cap are untouched.
+[live_role.tier_values]
+new_grad = 0.8
+early_career = 0.8
+swe1 = 0.8
+swe2 = 0.45
+open = 0.45
+
+[posting_sponsors]
+yes = 1.0
+opt_only = 0.5
+
+[everify]
+enrolled = 1.0
+not_enrolled = -0.5
+
+[cap_exempt]
+confirmed = 1.0
+likely = 0.7
+
+[pay_level]
+basis = "midpoint"
+level_1 = -0.3
+level_2 = 0.6
+level_3 = 0.85
+level_4 = 1.0
+
+[lca_junior]
+cap = 10
+
+# Uses ranker.funding_window_months and has no keys of its own.
+[funding]
+
+# The size curve (P5), retired with the small weight at 0 (2026-12-21): its values still read in the small signal's
+# stored reason, and borderline_headcount and later_stages still keep a large or later-stage company out of the
+# any_us_role lane and the hiring pace. A known size up to max_headcount takes the value of the first band top at or above it
+# (up to 25 people 1.0, 26 to 50 0.9, 51 to 100 0.7, 101 to 250 0.5), times early_value for an early or unknown stage
+# and other_value for any other stage. The last band top must be max_headcount; the values never rise.
+[small]
+max_headcount = 250
+borderline_headcount = 300
+early_stages = ["pre_seed", "seed", "series_a", "series_b", "yc", "early"]
+later_stages = ["series_c", "series_d", "series_e_plus", "late_private", "public"]
+band_tops = [25, 50, 100, 250]
+band_values = [1.0, 0.9, 0.7, 0.5]
+early_value = 1.0
+other_value = 0.6
+borderline_value = 0.2
+weak_flag_value = -0.3
+
+# Retired at weight 0 (2026-12-21, big companies first). It has no keys of its own and reads the stage lists in
+# [small]; its reason stays stored.
+[large_later_stage]
+
+# Reach (P5): he finds people on LinkedIn himself, so a person on file earns nothing (person = 0.0, its reason stays
+# stored). Only the company's own HN hiring post that asks to be emailed keeps a small credit: the weight above times
+# hn_post. Such a post wins over a person on file, so a company that has both keeps the credit.
+[reachable_person]
+role_kinds = ["engineer", "manager", "founder", "alum"]
+person = 0.0
+hn_post = 1.0
+
+# The hiring pace (P5): open, visible engineering postings (interns not counted) with a posted date in the last
+# window_days. A posting with no posted date counts only when it was first seen in the window on a board whose first
+# read is over window_days old, else every posting looks new after a first crawl. The value is the one of the largest
+# min_roles count reached (1 role 0.4, 2 or 3 roles 0.7, 4 or more 1.0). One way: it only adds points. A large or
+# later-stage company, or one with over [ranker] many_postings open roles, earns 0. With no size on file the value is
+# held at the first one (0.4): many postings at a company of unknown size say little about a small team hiring.
+[hiring_velocity]
+window_days = 30
+min_roles = [1, 2, 4]
+values = [0.4, 0.7, 1.0]
+
+# The interview tilt (#81). One way: its value is 0 to 1, so it only adds points; it never lowers a score, never
+# hides a company and never writes a no-go. Its weight may be at most max_weight_share of the top score (every other
+# weight except the bottom push, the order weights and the tilts, 111 today, so at most 11.1), and 0.0 switches it off while keeping its reason stored.
+# Under min_interview_companies it lifts nobody; a company needs min_matches of the four traits in common with one
+# interview company; its confidence is low under confident_at interview companies, else medium, never high.
+[interview_like]
+min_interview_companies = 3
+min_matches = 2
+confident_at = 20
+max_weight_share = 0.1
+
+# The profile judge's fit (Part of #6 and #15). One way, like the interview tilt: its value is the judged fit above
+# `floor` as a share of the way to 100 (fit 50 or less earns nothing, 75 half, 100 all), 0 to 1, so it only adds points; it never lowers a score, never hides a company and never writes a no-go. A company with
+# no judgment newer than max_age_days gets 0 ("Not judged yet"). Its weight may be at most max_weight_share of the top
+# score (every other weight except the bottom push, the order weights and the two tilts, 111 today, so at most 11.1);
+# 0.0 switches it off.
+# max_age_days (1 to 365) is twice the judge's 14-day cache, so a missed night never drops a company's points.
+[profile_fit]
+max_weight_share = 0.1
+max_age_days = 30
+floor = 50
+
+[staffing_risk]
+high = -1.0
+medium = -0.5
+promoted_high = -0.5
+
+# Confidence (ruling 2026-10-22). A positive component counts at factor_<level> of its weighted value; a negative
+# one always counts in full. rank_high_share and rank_low_share set the rank confidence (see confidence.py).
+[confidence]
+factor_high = 1.0
+factor_medium = 0.85
+factor_low = 0.5
+evidence_old_days = 365
+lca_pay_medium_filings = 10
+rank_high_share = 0.7
+rank_low_share = 0.5
+reason_count = 3

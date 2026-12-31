@@ -1,0 +1,273 @@
+# The crawler's numbers (issue #21). Loaded by config.py, which refuses values outside the ranges it checks.
+
+# How often a board is read: its next read is due after (age / age_divisor) seconds, kept between the floor and
+# the ceiling.
+floor_s = 21600
+ceiling_s = 604800
+age_divisor = 8
+# A board deferred by the breaker or the tick budget is due again after this many seconds.
+defer_s = 1800
+# An outage shields a board (its error, or a mass empty, is held as a deferral) only while its last read is younger
+# than this. After that the read is written as it is, so a host that blocks for good still reaches Needs you.
+outage_grace_s = 86400
+# Check now (#194): seconds one run may take before it stops reading boards (60 to 3600). A check whose progress row
+# has no end and is older than this plus 300 seconds is stale, so a new click can start another.
+check_budget_s = 900
+# A Check now skips a board read in the last this many seconds, and reads every active board of these ATSs (then the
+# boards due on the other ATSs).
+check_skip_recent_s = 60
+check_ats = ["greenhouse", "ashby"]
+
+# The declared User-Agent: no contact address, no URL. Equal to outreach.net.USER_AGENT.
+user_agent = "outreach-crawler/1.0 (personal job search)"
+timeout_s = 30
+max_bytes = 20000000
+max_redirects = 3
+
+# Seconds between two requests to one host bucket; a bucket is the longest suffix below that matches the host.
+default_host_interval_s = 1.0
+# Buckets below whose hosts are spaced one by one: each tenant is its own server, so tenants do not wait on each other.
+# The breaker still counts failures per bucket. Every entry must be a [host_interval_s] key. The wdN entries are
+# Workday's data centers (tenant.wdN.myworkdayjobs.com), each its own bucket; [host_interval_s] says why.
+split_hosts = ["myworkdayjobs.com", "oraclecloud.com", "bamboohr.com", "breezy.hr", "teamtailor.com", "recruitee.com",
+               "applytojob.com", "jibeapply.com", "wd1.myworkdayjobs.com", "wd3.myworkdayjobs.com", "wd5.myworkdayjobs.com",
+               "wd12.myworkdayjobs.com", "wd103.myworkdayjobs.com", "wd108.myworkdayjobs.com", "wd115.myworkdayjobs.com",
+               "wd116.myworkdayjobs.com", "wd501.myworkdayjobs.com", "wd502.myworkdayjobs.com", "wd503.myworkdayjobs.com",
+               "wd504.myworkdayjobs.com"]
+# Failures in a row on one bucket before the breaker opens.
+breaker_failures = 5
+# A bucket that tripped stays paused across runs (#327): its Retry-After when it sent one, else pause_default_s,
+# never more than pause_max_s. Nothing is sent to it meanwhile.
+pause_default_s = 900
+pause_max_s = 21600
+
+# Rows per write batch (2,000 to 5,000), postings decided per batch, detail requests per read.
+batch_rows = 2000
+decide_batch = 100
+detail_per_read = 150
+
+# One tick: boards started at most, seconds of budget before no new board starts, top companies read first.
+boards_per_tick = 1500  # #251: room for the 15 minute tier (was 500)
+# A board unread for more than twice its normal interval is starved and goes first, at most this many per ATS a run,
+# the oldest read first (#335). About what Workday can start in its [ats_budget_s] share at its 2 s gap.
+starved_per_ats = 100
+tick_budget_s = 1500
+top_companies = 300
+
+# Watched careers pages: seconds between reads of one page, pages per tick, text shorter than this is unreadable.
+watch_interval_s = 604800
+watch_per_tick = 40
+watch_min_text_chars = 200
+
+# A posting older than this many months is stale (1 to 60). Never a hide and never a close.
+stale_after_months = 12
+
+# A level-fit engineering posting's body is fetched again after this many days (ruling 6).
+body_refetch_days = 30
+
+[host_interval_s]
+# 0.2 (#327, was 0.05): a Check now at 20 a second tripped Greenhouse after 1,072 boards in 73 s (2026-11-28).
+"greenhouse.io" = 0.2
+# Greenhouse's EU API host on its own bucket (2026-11-13): it has no DNS record, so a 404 board's EU try fails, and
+# sharing the US bucket those failures opened the breaker on every Greenhouse board.
+"eu.greenhouse.io" = 0.5
+"lever.co" = 1.0
+"ashbyhq.com" = 0.1
+"smartrecruiters.com" = 0.2
+"workable.com" = 2.0
+"rippling.com" = 0.5
+"bamboohr.com" = 1.0
+"breezy.hr" = 1.0
+"pinpointhq.com" = 0.5
+"teamtailor.com" = 0.5
+"recruitee.com" = 0.5
+"applytojob.com" = 2.0
+"myworkdayjobs.com" = 1.0
+# Workday by data center (2026-12-21): each wdN is its own bucket, so its own breaker and pause. Since 2026-11-17
+# Cloudflare in front of wd1, wd3 and wd5 answers most list requests 429 even at one request in 25 minutes, while
+# wd12 and wd108 have answered every one (2026-12-07 to 12-21: wd1 286 refused, 25 good; wd12 0 refused, 47 good).
+# Sharing one bucket, the first wd1 or wd5 refusal paused every Workday board for 15 minutes, wd12 and wd108 too. A
+# data center not named here stays in the shared myworkdayjobs.com bucket.
+# What the refusal is (2026-12-22, by hand): a Cloudflare managed challenge, `cf-mitigated: challenge` with HTTP 429,
+# no Retry-After, "Enable JavaScript and cookies to continue", on robots.txt as on the jobs API, on wd1, wd3 and wd5,
+# for the first request after more than an hour of quiet. The same robots.txt from another network answered 200, so
+# the challenge is tied to this Mac's address. It began after Knock's own burst of Nov 12 to 16 (about 10,000 list
+# pages a day) and has not eased in five weeks: since Dec 1 a gap of over 2 hours before a request was refused as
+# often as a gap of 5 minutes (wd1 3 of 55 good, wd3 0 of 56). Slower spacing does not read them; only a browser that
+# runs the challenge or another address would, and Knock uses neither.
+"wd1.myworkdayjobs.com" = 1.0
+"wd3.myworkdayjobs.com" = 1.0
+"wd5.myworkdayjobs.com" = 1.0
+"wd12.myworkdayjobs.com" = 1.0
+"wd103.myworkdayjobs.com" = 1.0
+"wd108.myworkdayjobs.com" = 1.0
+"wd115.myworkdayjobs.com" = 1.0
+"wd116.myworkdayjobs.com" = 1.0
+"wd501.myworkdayjobs.com" = 1.0
+"wd502.myworkdayjobs.com" = 1.0
+"wd503.myworkdayjobs.com" = 1.0
+"wd504.myworkdayjobs.com" = 1.0
+"oraclecloud.com" = 1.0
+"amazon.jobs" = 1.0
+# Eightfold answers 429 and trips the breaker at 1 a second (#248, 2026-11-12: Applied Materials after about 100
+# pages, Micron's detail requests): 3 seconds, on its own host and on each tenant's own careers host.
+"eightfold.ai" = 3.0
+"careers.micron.com" = 3.0
+"careers.qualcomm.com" = 3.0
+"careers.appliedmaterials.com" = 3.0
+"apply.careers.microsoft.com" = 3.0
+"explore.jobs.netflix.net" = 3.0
+"careers.deere.com" = 3.0
+# Google and Apple (#263): one careers page each, read gently (Google page 1 only, robots.txt allows no other).
+"www.google.com" = 3.0
+"jobs.apple.com" = 2.0
+# iCIMS Jibe sites that iCIMS hosts (i3-corps.jibeapply.com, #220): robots.txt crawl-delay 5, as on careers.jhuapl.edu.
+"jibeapply.com" = 5.0
+
+# Seconds between any two requests to a split bucket, whichever tenant (#327), on top of each tenant's own spacing.
+# Workday answers 429 across its tenants: since 2026-11-16, after long quiet on that tenant, when one tick sent 16
+# tenants in 2 seconds. Every name must be a split_hosts entry.
+# 20 (2026-11-29, his call, an experiment; was 2): at 2 s, 83 Workday companies answered 429 in a week and only 25
+# gave a good read. Getting every job and its description matters more than getting it fast; with [ats_budget_s] 240
+# that is about 12 Workday requests a run, roughly 3,000 a day.
+[bucket_interval_s]
+"myworkdayjobs.com" = 20.0
+# Each Workday data center keeps the same 20 s gap on its own (2026-12-21, see [host_interval_s]).
+"wd1.myworkdayjobs.com" = 20.0
+"wd3.myworkdayjobs.com" = 20.0
+"wd5.myworkdayjobs.com" = 20.0
+"wd12.myworkdayjobs.com" = 20.0
+"wd103.myworkdayjobs.com" = 20.0
+"wd108.myworkdayjobs.com" = 20.0
+"wd115.myworkdayjobs.com" = 20.0
+"wd116.myworkdayjobs.com" = 20.0
+"wd501.myworkdayjobs.com" = 20.0
+"wd502.myworkdayjobs.com" = 20.0
+"wd503.myworkdayjobs.com" = 20.0
+"wd504.myworkdayjobs.com" = 20.0
+
+# Seconds into a run after which a slow ATS starts no more boards (job board audit C): its share of the run. Multi-page
+# readers held runs open (tick 23291, 893 s: iCIMS 1,335 s of thread time, Eightfold 721 s, Apple 380 s), so the next
+# run, and every 15 minute board, waited. Boards not started stay due for the next run. Unnamed ATSs have the whole run.
+[ats_budget_s]
+workday = 240
+icims = 240
+eightfold = 240
+apple = 240
+oracle_orc = 240
+
+# Seconds between two requests to one host, for an ATS whose tenants sit on their own domains, so no suffix above can
+# bucket them (#220). Every host the ATS's reader sends to waits this long on its own key (tenants never wait on each
+# other), and keeps the wait for any later request to it. Every name must be an ATS the crawler reads.
+[ats_interval_s]
+# Jibe careers sites (careers.jhuapl.edu, careers.garmin.com): robots.txt says crawl-delay: 5 (checked 2026-11-13).
+icims = 5.0
+
+# Threads that list boards at once (#158), per ATS; `default` is every ATS not named here (1 to 16 each). Spacing per
+# host and the breaker still hold across all of them, so more threads never mean more requests a second to one host.
+[workers]
+default = 2
+greenhouse = 8  # #251 (was 6); host spacing still caps requests a second
+ashby = 8  # #251 (was 4)
+lever = 1
+workable = 1
+
+# Readers switched off (#46), each with the reason. A board on one of these ATSs is never read, probed or slug-probed,
+# and its state, postings and decisions stay as they are; no request goes to the ATS's host. Deleting a line turns
+# that reader back on. A name that is not one of the crawler's readers fails at load.
+[ats_off]
+smartrecruiters = "robots.txt on api.smartrecruiters.com allows only LinkedInBot (checked 2026-10-23)"
+pinpoint = "robots.txt on {tenant}.pinpointhq.com is Disallow: / (checked 2026-10-23)"
+# iCIMS Jibe (2026-12-21, his call after #373): every Jibe address times out on TCP connect, ports 443 and 80, since
+# 2026-12-17 15:58 UTC, all 48 hosts in the same minute. Off so its boards stop timing out inside its run share.
+icims = "servers stopped answering on 2026-12-17; its test in [ats_test] turns it back on when they connect again"
+
+# A reader above that is off because its owner took the whole system down -> the earliest time the owner says it comes
+# back. Until then Today shows its boards as waiting, with the date, not as failing. It never turns a reader on: that
+# is the line above, by hand, after a small test. Once the time passes the boards count as failing again.
+[ats_back]
+# iCIMS (2026-12-26): took every product offline on Dec 17 over a possible security incident at a third-party sign-in
+# service; its customers were told access returns no earlier than Tue Dec 29, 2026 (Staffing Industry Analysts,
+# Northwood Technical College's notice). Midnight in Boston.
+icims = 2026-12-29T05:00:00Z
+
+# A reader above that turns itself back on (outreach/crawl/comeback.py): from its [ats_back] time, once a day, one plain
+# request to each of these hosts. When all of them give a job list the reader is on again, its boards spread over a day.
+[ats_test]
+icims = ["careers.amd.com", "careers.garmin.com"]
+
+# Hosts asked nothing until the given UTC time (2026-12-22): no request from the crawler, the daily readers, Check now,
+# discovery or a careers page check, for the host or any subdomain. Boards there are deferred as if the breaker were
+# open, so their state and postings stay as they are and the first read after is a full one. Deleting a line ends it.
+[quiet_until]
+# Workday, every data center: 14 days of silence from the last request (Dec 22, 2026). Since the Nov 12 to 16 burst,
+# Cloudflare in front of wd1, wd3 and wd5 answers most reads with a managed challenge (HTTP 429), and the refused reads
+# that kept coming (about 50 a day) may keep it alive. The canary that follows is job plan step 3.
+"myworkdayjobs.com" = 2027-01-06T00:00:00Z
+
+# The Workday canary and sweep (job plan step 3, 2026-12-22; outreach/crawl/sweep.py). The data centers in `gated`
+# refused Knock from Nov 17 (a Cloudflare managed challenge, HTTP 429). Nothing reads them but the canary and the sweep
+# below: not the tick, the daily sitemap reader, Check now, discovery or a careers page check, whether or not
+# [quiet_until] still names Workday. Every other data center (wd12, wd108, wd501 to wd504 and the rest) is read as any
+# board once the quiet period ends, under its 20 s gap.
+[workday_sweep]
+# The switch: false keeps the canary and sweep off (the gated data centers then get nothing at all), true turns them
+# on, and a UTC time keeps them off until then and turns them on by themselves at that time. Shipped off until the
+# quiet period ends: the crawl tick (every 5 minutes) starts the canary on its own at 2027-01-06T00:00:00Z, no deploy.
+enabled = 2027-01-06T00:00:00Z
+# In canary order: one robots.txt, then one list page of the data center's best board at least canary_gap_s later.
+gated = ["wd5", "wd1", "wd3", "wd103", "wd115"]
+# The canary's first day: day 15 of the plan, when the 14 quiet days end (Dec 22, 2026 is day 0).
+canary_from = 2027-01-06T00:00:00Z
+canary_gap_s = 3600
+# Both canary requests good on this many different UTC days opens the data center.
+canary_days = 3
+# A 429, a cf-mitigated header, a 403 or a challenge page shuts the data center this many hours: the first time, the
+# second, then every later time. No retry the same day, and no other board there is asked meanwhile.
+shut_h = [24, 48, 168]
+# Still failing on each of these days (days 15, 22 and 29 of the plan): no direct read of it again, and one Needs you
+# note says job alerts carry it.
+give_up_days = [2027-01-06, 2027-01-13, 2027-01-20]
+# Once open: one serial queue per data center, one request every gap_s seconds, at most week_cap in any 7 days.
+gap_s = 1200
+week_cap = 400
+# Tier A, a board with a fitting job first seen in the last fit_days days, is read every tier_a_days; tier B, the
+# rest, every tier_b_days.
+fit_days = 90
+tier_a_days = 7
+tier_b_days = 28
+# A list page read in place of a partial sitemap stops at this many known jobs in a row; at most bodies_per_read job
+# texts are fetched after one read, for new jobs whose title and place pass.
+known_in_a_row = 5
+bodies_per_read = 20
+
+# A big board with few US engineering jobs is read at most every interval_s seconds (#152): at least min_open open
+# postings, under max_share of them US engineering (lane engineering, not outside the US), and none of those at his
+# level (or with no stated level) first seen in the last quiet_days. interval_s lies between floor_s and ceiling_s.
+# A company on today's plan is still read at the floor.
+[big_board]
+min_open = 200
+max_share = 0.10
+quiet_days = 30
+interval_s = 86400
+
+# Speed tiers (#251, #9 job board ruling 2026-11-12 point 6). A board on one of `ats` (one request a read) waits
+# `hot_s` after a good read while a job at his level (engineering, a software role, not outside the US, fit or level
+# not stated) was first seen there in the last `hot_days`; `dead_s` once nothing new came for `dead_days`; `warm_s`
+# otherwise. Only the next read moves (the stored interval stays the normal one); error backoff and the big_board day
+# still apply. Boards on other ATSs keep floor_s to ceiling_s until their newest-first reads land.
+[tiers]
+# 600 (job board audit C, was 900): a board is due hot_s after its read and then waits for the next run to start
+# (runs start about every 5 minutes), so 900 gave real gaps of 19 to 26 minutes; 600 gives 10 to 15, the ruling's
+# "every 15 minutes" in practice.
+hot_s = 600
+warm_s = 3600  # 1 hour (2026-11-13, his call after the sanity check; was 2 hours)
+dead_s = 86400
+hot_days = 90
+dead_days = 90
+ats = ["greenhouse", "ashby", "lever", "workable", "rippling", "breezy", "recruitee", "jazzhr", "bamboohr",
+       "teamtailor", "pinpoint", "smartrecruiters"]
+# Head reads (#251 part 2): a hot board here waits hot_s and is checked with one newest-first request (Workday page 1,
+# Oracle sorted by posting date, Eightfold, Google and Apple page 1, #263, iCIMS Jibe page 1, #220) until its normal
+# interval since the last full read has passed; then a full read.
+head_ats = ["workday", "oracle_orc", "eightfold", "google", "apple", "icims"]

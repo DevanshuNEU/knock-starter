@@ -1,0 +1,12 @@
+From: Initech <initech@myworkday.test>
+To: candidate@example.com
+Subject: Your job alert has new matches
+Date: Tue, 22 Dec 2026 11:00:00 +0000
+Message-ID: <alert-unreadable-1@myworkday.example>
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+
+<html><body>
+<p>There are 4 new jobs that match your job alert.</p>
+<a href="https://initech.wd3.myworkdayjobs.com/en-US/Initech/userHome"><img src="cid:view-jobs" alt=""></a>
+</body></html>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  E-Verify by lookup (job plan step 7, his ruling of Dec 21): every 2 hours, look up E-Verify for the companies on
+  Apply today and the ones he applied to that have no E-Verify fact yet, in the public E-Verify Employer Search. One
+  lookup per company, ever; at least 30 seconds between lookups and 10 between requests; at most 20 lookups a New York
+  day; the first refusal (429, 403, challenge page, server error, no answer) stops it until the next day. robots.txt is
+  honored and only the declared User-Agent is sent; no browser is run. Each run takes what is left of the day's 20,
+  so new Apply today rows are looked up the same day. A rerun is safe: nothing is asked twice.
+
+  StartInterval: a run missed while the Mac sleeps is skipped, and the next one picks up what is due.
+
+  It follows the deploy tool's one convention (#17, outreach/deploy/jobs.py): WorkingDirectory is the live checkout,
+  the program is the checkout's venv python run as a module, and both streams go to the log. Placeholders, filled by
+  the deploy tool: {{LIVE_CHECKOUT}} is the live checkout, {{LOG_PATH}} the log file. Nothing else is filled; the
+  store is the default.
+
+  Not installed by the repo, and never loaded from a worktree. Installing it goes through the deploy tool
+  (python -m outreach.deploy plan, then install). To remove it:
+    launchctl bootout gui/$(id -u)/com.knock.outreach-everify
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.knock.outreach-everify</string>
+  <key>WorkingDirectory</key>
+  <string>{{LIVE_CHECKOUT}}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>{{LIVE_CHECKOUT}}/.venv/bin/python</string>
+    <string>-m</string>
+    <string>outreach.everify</string>
+    <string>run</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>7200</integer>
+  <key>StandardOutPath</key>
+  <string>{{LOG_PATH}}</string>
+  <key>StandardErrorPath</key>
+  <string>{{LOG_PATH}}</string>
+</dict>
+</plist>

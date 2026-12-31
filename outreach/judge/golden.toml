@@ -1,0 +1,22 @@
+# The golden set for `python -m outreach.judge eval`: the owner's own verdicts on a few companies, each with how sure the
+# verdict is, in percent. yes: a company worth reaching; no: one that is not; maybe: not counted in the yes/no agreement,
+# only in the rank correlation (as 0). A company is found by one of its domains first, else by its name.
+# These three are made up. Replace them with real ones before you run the eval; the judge is off until then.
+
+[[company]]
+name = "Example One"
+domains = ["one.example"]
+verdict = "yes"
+confidence = 70
+
+[[company]]
+name = "Example Two"
+domains = ["two.example"]
+verdict = "no"
+confidence = 60
+
+[[company]]
+name = "Example Three"
+domains = ["three.example"]
+verdict = "maybe"
+confidence = 45

@@ -1,0 +1,7 @@
+# Interviewing (#349). OUTREACH_INTERVIEW_DIR overrides the folder.
+[interviews]
+# The vault's mock interview folders, one per company.
+companies = "~/Knock/owner/interview-prep/companies"
+# His interview outcomes file, read by `python -m outreach.interviews record`. Private: it lives outside every repo.
+# OUTREACH_INTERVIEW_OUTCOMES overrides it.
+outcomes = "~/Knock/owner/interview-outcomes.toml"

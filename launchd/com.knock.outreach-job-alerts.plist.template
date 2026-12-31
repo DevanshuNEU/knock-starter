@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Workday job alerts (Dec 22): every hour, read the job alert emails that reached the school account in Mail.app
+  and store their jobs as postings, so jobs from the Workday boards Knock cannot read reach Jobs. It reads Mail.app
+  only and sends no request to Workday or anywhere else. Mail.app must be open (the sender needs it open too); while
+  it is closed a run stores nothing and the next one reads the same mail.
+
+  StartInterval misses runs while the Mac sleeps, and that is safe: each run reads on from where the last one stopped.
+  A rerun stores nothing twice.
+
+  It follows the deploy tool's one convention (#17, outreach/deploy/jobs.py): WorkingDirectory is the live checkout,
+  the program is the checkout's venv python run as a module, and both streams go to the log. Placeholders, filled by
+  the deploy tool: {{LIVE_CHECKOUT}} is the live checkout, {{LOG_PATH}} the log file. Nothing else is filled; the
+  store is the default.
+
+  Not installed by the repo, and never loaded from a worktree. Installing it goes through the deploy tool
+  (python -m outreach.deploy plan, then install). To remove it:
+    launchctl bootout gui/$(id -u)/com.knock.outreach-job-alerts
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.knock.outreach-job-alerts</string>
+  <key>WorkingDirectory</key>
+  <string>{{LIVE_CHECKOUT}}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>{{LIVE_CHECKOUT}}/.venv/bin/python</string>
+    <string>-m</string>
+    <string>outreach.jobalerts</string>
+    <string>run</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>3600</integer>
+  <key>StandardOutPath</key>
+  <string>{{LOG_PATH}}</string>
+  <key>StandardErrorPath</key>
+  <string>{{LOG_PATH}}</string>
+</dict>
+</plist>
